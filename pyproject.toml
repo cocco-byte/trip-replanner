@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A trip itinerary that replans itself when things go wrong (LangGraph demo)"
 readme = "README.md"
 authors = [
-    { name = "Kirito", email = "nikhilsimontoppo@gmail.com" }
+    { name = "Anandita Gupta", email = "anandita.cocco@gmail.com" }
 ]
 requires-python = ">=3.11"
 dependencies = [

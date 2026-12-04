@@ -14,6 +14,38 @@ waits for the traveler to pick one.
                             └─────────────────────────────────────────────────────────────┘
 ```
 
+## Sample run
+
+Real output of `python scripts/demo_offline.py` (same graph, in-memory checkpoints, offline heuristic ranker;
+no server or API key needed). The flight slips two hours, so coffee can no longer happen before lunch:
+
+```
+$ trip delay flight 120 --at 07:40 --note "we're starving"
+
+Porto to Lisbon day (thread is paused at: choose)
+    11:00–11:45  Coffee in Baixa                      Baixa       ⚠ conflict
+    11:10–12:10  Flight XY123 OPO→LIS                 LIS airport [fixed]
+    12:45–14:00  Lunch at a Chiado tasca              Chiado
+    15:00–16:30  Jerónimos Monastery (timed ticket)   Belém       [fixed]
+    ...
+  ★ A  Keep everything, shorten Coffee in Baixa and Lunch at a Chiado tasca
+         - Coffee in Baixa: 11:00–11:45 → 12:50–13:10 (25 min shorter)
+         - Lunch at a Chiado tasca: 12:45–14:00 → 13:20–14:30 (5 min shorter)
+    B  Skip Coffee in Baixa
+         - Coffee in Baixa: skipped (was 11:00–11:45)
+         - Lunch at a Chiado tasca: 12:45–14:00 → 12:50–14:05
+
+$ trip choose B
+      skipped    Coffee in Baixa
+    11:10–12:10  Flight XY123 OPO→LIS                 LIS airport [fixed]
+    12:50–14:05  Lunch at a Chiado tasca              Chiado
+    15:00–16:30  Jerónimos Monastery (timed ticket)   Belém       [fixed]
+    ...
+```
+
+Both options were built and checked by the solver; the ranker only ordered them. The fixed bookings (flight,
+monastery ticket) never move.
+
 ## Local development
 
 ```bash
@@ -114,6 +146,7 @@ events) is validated in `schemas.py`, and an invalid reply never moves a trip.
 
 ```bash
 uv run pytest                                  # unit tests
+uv run python scripts/demo_offline.py          # one full trip in-process, no server or API key
 RUN_E2E=1 uv run pytest tests/test_e2e.py      # starts a real local Agent Server
 ```
 
@@ -124,3 +157,8 @@ CI (`.github/workflows/ci.yml`) runs lint, `langgraph validate`, and both suites
 - No push notifications yet: webhook-driven changes show up on the next `trip show`.
 - Trips are kept indefinitely. Add a thread TTL if storage matters.
 - No "move to tomorrow" repair strategy yet.
+
+## Author
+
+**Anandita Gupta**, Integrated M.Sc. Mathematics and Computing, BIT Mesra
+· [LinkedIn](https://www.linkedin.com/in/anandita-gupta-46222b257/) · [GitHub](https://github.com/cocco-byte)
